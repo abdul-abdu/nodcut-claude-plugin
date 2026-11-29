@@ -13,7 +13,7 @@ The user may not be technical. Speak their language and keep it short.
 Arguments: `$ARGUMENTS`
 
 ## What it can and can't do
-- **Can:** forms whose entries reach the owner on Telegram (@NodCutBot) and the NodCut app (app.nodcut.com → Mening saytlarim). It can also show saved entries back on the page (guest books, wishes, reviews), count things (likes, votes, visits), and cap entries (seats, places)
+- **Can:** forms whose entries reach the owner on Telegram (@NodCutBot) and the NodCut app (app.nodcut.com → Mening saytlarim). It can also show saved entries back on the page (guest books, wishes, reviews), count things (likes, votes, visits), cap entries (seats, places), and book exclusive slots (a doctor's hours, a salon's times, a table), so two visitors never get the same one
 - **Can't:** visitor logins, file uploads, online payments, or custom server logic. If the user asks for these, say so, and suggest collecting the order or request with a form instead
 
 ## Send an entry
@@ -28,7 +28,7 @@ const data = await res.json(); // { ok: true, count } or { error, message, field
 ```
 
 - **On error:** show `message` next to the form, highlight `field` when it is set, and keep what the visitor typed
-- **Error codes:** `invalid_field` (400), `too_large` (413), `form_full` (409, no places left), `rate_limited` (429), `not_found` (404: no such form, or the site isn't published yet)
+- **Error codes:** `invalid_field` (400), `too_large` (413), `form_full` (409, no places left), `slot_taken` (409, with `field` and `value`: someone booked it first), `rate_limited` (429, too many entries: ask the visitor to try again in a few minutes), `not_found` (404: no such form, or the site isn't published yet)
 - **On success:** replace the form with a thank-you message, in the site's language
 
 It also works without JavaScript: `<form method="post" action="https://api.nodcut.com/forms/<site>/<form>">`, with a hidden `<input name="_next" value="/the-page-path">`. Always add `_next`, because browsers don't tell the API which page the form was on. The visitor comes back to that page with `?sent=1` or `?error=<code>`, and the page should show a message for each case.
@@ -47,10 +47,12 @@ It also works without JavaScript: `<form method="post" action="https://api.nodcu
 ```json
 { "form": "rsvp", "count": 42, "limit": 200, "left": 158,
   "choices": { "coming": { "ha": 40, "yo'q": 2 } },
+  "slots": { "time": { "max": 1, "taken": { "2026-12-01 10:00": 1, "2026-12-01 11:00": 1 } } },
   "entries": [ { "at": "2026-11-20T09:05:00.000Z", "fields": { "name": "Ali", "wish": "Baxtli boʻlinglar!" } } ] }
 ```
-- `count` is always there. `limit`, `left`, `choices` and `entries` appear only when nodcut.json sets them up
+- `count` is always there. `limit`, `left`, `choices`, `slots` and `entries` appear only when nodcut.json sets them up
 - Entries come newest first; `?limit=` takes up to 100
+- `slots` lists only values with a count, in sort order, up to 500; `?from=<value>` starts the list there (today's date, written like the values), so a page never loads last month's times
 - Fetch it on page load, and again after a successful send
 - Visitors typed those entries: put them on the page with `textContent` or `createTextNode`, never `innerHTML` or text pasted into HTML strings
 
@@ -61,6 +63,7 @@ Put `nodcut.json` at the site root, next to `index.html`, and publish it with th
   "forms": {
     "rsvp":  { "required": ["name"], "public": ["name", "wish"], "choices": { "coming": ["ha", "yo'q"] }, "limit": 200 },
     "order": { "required": ["name", "phone"] },
+    "booking": { "required": ["name", "phone", "time"], "slots": { "time": 1 } },
     "likes": { "store": false }
   }
 }
@@ -72,10 +75,34 @@ Put `nodcut.json` at the site root, next to `index.html`, and publish it with th
 | `public` | The only fields GET returns. Never make `phone`, `email` or an address public |
 | `choices` | The values a field may take; GET counts each one (votes, yes/no) |
 | `limit` | Entries accepted in all (seats, places); after that, `form_full` |
+| `slots` | `{ "time": 1 }`: each value of that field is taken at most N times, in one transaction, so two visitors never get the same hour (up to 3 fields a form, values up to 60 characters). After that, `slot_taken`. The owner deleting the entry in the app frees it |
 | `store: false` | Only counts, keeps nothing, sends no message (likes, votes, visit counters) |
 | `notify: false` | No Telegram message for this form |
 
 Without nodcut.json, any form name is accepted and nothing is public. Once nodcut.json lists forms, only those forms are accepted, so list every form the site uses.
+
+## Bookings
+A booking form has `required` `name`, `phone` and `time`, and `slots: { "time": 1 }` (a table for 4 would be `{ "table": 4 }`). Write times as text that sorts, `"2026-12-01 10:00"`, and use that same format in `?from=`. The page lists the owner's own hours itself (they are in the HTML, so changing them is a republish), greys out the taken ones, and on `slot_taken` tells the visitor someone was first and reloads the times:
+
+```js
+const url = 'https://api.nodcut.com/forms/<site>/booking';
+const today = new Date().toISOString().slice(0, 10);
+async function loadTimes() {
+  const { slots } = await (await fetch(`${url}?from=${today}`)).json();
+  const taken = slots?.time?.taken ?? {}, max = slots?.time?.max ?? 1;
+  for (const opt of timeSelect.options) opt.disabled = (taken[opt.value] ?? 0) >= max;
+}
+async function book(fields) {
+  const res = await fetch(url, { method: 'POST', body: JSON.stringify(fields) });
+  const data = await res.json();
+  if (data.ok) return showThanks();
+  if (data.error === 'slot_taken') await loadTimes(); // someone was first: the time is now greyed out
+  showError(data.message, data.field);
+}
+loadTimes();
+```
+
+Only the site's own pages take slots: a site bot's `ctx.entry` stores a booking without checking them. Visitors aren't verified, so a stranger can fill the times; the owner deletes such entries in the app, which frees them.
 
 ## Publish and test
 - Forms work only on a published site, so publish with `/nodcut:deploy` (or the connector's `publish_site`)

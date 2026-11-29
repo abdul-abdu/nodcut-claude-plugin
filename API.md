@@ -92,10 +92,11 @@ What a published site's own pages call. The `forms` skill has the rules and `nod
 
 ### `POST /forms/{site}/{form}`, body: a JSON object (any Content-Type) or a urlencoded HTML form
 → `200 { ok: true, count, limit?, left? }`. A plain HTML form gets `303` back to its page with `?sent=1` or `?error=<code>`
-Errors: `invalid_field` 400 (`field`), `invalid_request` 400, `not_found` 404, `form_full` 409, `too_large` 413, `rate_limited` 429
+Errors: `invalid_field` 400 (`field`), `invalid_request` 400, `not_found` 404, `form_full` 409 (`limit`), `slot_taken` 409 (`field`, `value`: a `slots` field's value is already taken as many times as `nodcut.json` allows), `too_large` 413, `rate_limited` 429
 
-### `GET /forms/{site}/{form}?limit=`
-→ `200 { form, count, limit?, left?, choices?: { field: { value: count } }, entries?: [{ at, fields }] }`
+### `GET /forms/{site}/{form}?limit=&from=`
+→ `200 { form, count, limit?, left?, choices?: { field: { value: count } }, slots?: { field: { max, taken: { value: count } } }, entries?: [{ at, fields }] }`
+`slots`: values with a count only, in sort order, up to 500 from `?from=` on (for each `slots` field in `nodcut.json`)
 
 ## Entries (https://api.nodcut.com/sites, auth, the site's owner only)
 
