@@ -1,8 +1,8 @@
 # nodcut: publish a website from Claude Code
 
 Build a website with Claude, then publish it to its own address, `https://<name>.nodcut.com`.
-A new site is one year for 50 000 so'm with Payme, or 200 NodCut credits if you have them.
-Updating it later costs 4 credits (about 1 000 so'm) and keeps its end date; another year is the price the site was bought at (15 000 so'm or 60 credits for a site bought before 2026-12-11).
+A new site is one year for 50 000 so'm with Payme, or 200 NodCut credits if you have them; outside Uzbekistan $19 a year by card.
+Updating it later costs 4 credits (about 1 000 so'm) and keeps its end date; another year is the price the site was bought at (15 000 so'm or 60 credits for a site bought before 2026-12-11; $19 abroad). A Premium site (visit numbers, version history, your own domain) is 100 000 so'm or 400 credits a year, $39 abroad.
 
 ## Install
 ```
@@ -28,8 +28,8 @@ The plugin is instructions for Claude (`skills/*/SKILL.md`) plus one remote conn
 **Through the connector (`https://mcp.nodcut.com`):**
 - **Connecting:** standard OAuth. You sign in on `app.nodcut.com` and click Allow. Claude then holds your NodCut session (valid 30 days) to call the connector's tools
 - **Tools:**
-  - `check_site_name`: sends a name
-  - `publish_site`: sends the site's files, the name and your language, and returns the Payme link (or none, when it was paid from your credits)
+  - `check_site_name`: sends a name; the answer names your region (`uz` or `global`) and prices
+  - `publish_site`: sends the site's files, the name and your language, and returns the payment link, Payme or abroad a card checkout (or none, when it was paid from your credits)
   - `get_publish_status`: sends a deploy id
   - `list_my_sites`: sends nothing
 - **Never sent:** the connector never sees your other chats, files or photos, only what Claude passes to these tools
@@ -46,7 +46,7 @@ The plugin is instructions for Claude (`skills/*/SKILL.md`) plus one remote conn
 
 **Opened in your browser** (the links are also shown):
 - **Sign-in:** `https://app.nodcut.com/cli?code=…`, where you sign in with Telegram or Google and click Allow
-- **Payment:** the Payme checkout page (`https://checkout.paycom.uz/…`): 50 000 so'm for a new site's year, or 12 500 so'm for 50 credits when an update finds your balance short. You pay there yourself, and the plugin never sees card details
+- **Payment:** the Payme checkout page (`https://checkout.paycom.uz/…`): 50 000 so'm for a new site's year (100 000 for Premium), or 12 500 so'm for 50 credits when an update finds your balance short. Outside Uzbekistan it is a card checkout instead (Polar): $19 a year, $39 for Premium, or $12 for 120 credits before an update. You pay there yourself, and the plugin never sees card details
 
 **Stored on your computer:** your NodCut session token in `~/.config/nodcut/token`, readable only by you. Run `/nodcut:login logout` to delete it.
 

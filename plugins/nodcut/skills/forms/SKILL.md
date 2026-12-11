@@ -14,7 +14,7 @@ Arguments: `$ARGUMENTS`
 
 ## What it can and can't do
 - **Can:** forms whose entries reach the owner on Telegram (@NodCutBot) and the NodCut app (app.nodcut.com → Mening saytlarim). It can also show saved entries back on the page (guest books, wishes, reviews), count things (likes, votes, visits), cap entries (seats, places), and book exclusive slots (a doctor's hours, a salon's times, a table), so two visitors never get the same one
-- **Can't:** visitor logins, file uploads, online payments, or custom server logic. If the user asks for these, say so, and suggest collecting the order or request with a form instead
+- **Can't:** visitor logins, file uploads, online payments (except paid content through the app, below), or custom server logic. If the user asks for these, say so, and suggest collecting the order or request with a form instead
 
 ## Send an entry
 Use `<form>` as a short id for the form, such as `rsvp`, `order`, `contact` or `wishes` (a-z, 0-9, `-`, `_`). The site name is the `<name>` of `<name>.nodcut.com`.
@@ -103,6 +103,9 @@ loadTimes();
 ```
 
 Only the site's own pages take slots: a site bot's `ctx.entry` stores a booking without checking them. Visitors aren't verified, so a stranger can fill the times; the owner deletes such entries in the app, which frees them.
+
+## Paid content (tests, lessons, levels)
+Never put content a visitor pays for in the site's files: every file of a site is public, so anyone could read it without paying. If the user wants paid questions, lessons, recipes or game levels, write the free part of the site as usual and tell them to open the site in the NodCut app (app.nodcut.com → the site → «Pullik qilish»). There, NodCut's AI moves the content into a private store, sets up the Telegram Stars payment through the site's own bot and rewrites the pages to load it; editing later is on the same site page → «Kontent». Paid content opens only in Telegram (Stars need it); in a browser the free part still shows. The connector's instructions hold the exact helper a page uses to load the content.
 
 ## Publish and test
 - Forms work only on a published site, so publish with `/nodcut:deploy` (or the connector's `publish_site`)

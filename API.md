@@ -36,8 +36,9 @@ Allowing hands the CLI the approving browser's own 30-day session token (`Bearer
 ## Deploys
 
 ### `POST /deploys` (auth): the whole site as one archive (what the plugin uses)
-`{ name, archive: true, renew? }`
-- `renew: true`: for a live site the caller owns, another year (at the price the site was bought at: 50 000 so'm, or 15 000 for a site bought before 2026-12-11) instead of an update
+`{ name, archive: true, renew?, plan? }`
+- `renew: true`: for a live site the caller owns, another year (at the price the site was bought at: 50 000 so'm, or 15 000 for a site bought before 2026-12-11; $19 abroad) instead of an update
+- `plan: "premium"`: a new site (or a renewal) on the Premium plan, 400 credits / 100 000 so'm a year ($39 abroad)
 → `201 { deploy_id, upload: { url, headers } }`
 - `url`: one presigned `PUT` for the site as a `.tar.gz`, sent with `Content-Type: application/gzip`. The archive may hold the site's files at its top, or under one folder
 - On `/uploaded`, the server unpacks it and skips hidden files and folders and `node_modules`. It then checks the files as below (`no_index`, `too_large`, `invalid_files`)
@@ -57,16 +58,16 @@ Errors:
 ### `POST /deploys/{id}/uploaded` (auth), body `{ lang? }` (`uz` by default, for the Payme page)
 Before the payment opens, every text file is checked. Fields for card numbers, CVV or SMS codes, a password field on a page naming a bank or payment service, and secrets (bot tokens, API keys, private keys) are refused with `400 { error: "unsafe_content", message, file, reason }`, where `reason` is `card_fields`, `password_phishing` or `secret`
 The server checks that every file is in staging, then decides what the deploy is:
-- **`publish`:** a new site, or a name whose site expired: a year, `cost_credits` 60
+- **`publish`:** a new site, or a name whose site expired: a year, `cost_credits` 200 (400 with `plan: "premium"`)
 - **`renew`:** `renew: true` on a live site the caller owns: a year added to the current end, at the credits the site was bought at (200, or 60 before 2026-12-11)
 - **`update`:** a live site the caller owns: new files, the end date stays, `cost_credits` 4
 
-When the NodCut balance holds `cost_credits`, they are taken at once and publishing starts. Otherwise it opens a Payme order: the `standard` pack (200 credits, 50 000 so'm) for a new site's year (an older site's renewal: the `site` pack, 15 000 so'm), or the `basic` pack (50 credits, 12 500 so'm) for an update, which spends the 4 once it is paid
+When the NodCut balance holds `cost_credits`, they are taken at once and publishing starts. Otherwise it opens a Payme order: the `standard` pack (200 credits, 50 000 so'm) for a new site's year (an older site's renewal: the `site` pack, 15 000 so'm), or the `basic` pack (50 credits, 12 500 so'm) for an update, which spends the 4 once it is paid. For a `global` account (outside Uzbekistan) it opens a Polar card checkout instead, and the answer carries `amount_usd_cents` next to `amount_uzs`: a year $19 (1900), Premium $39, and before an update the `ai_site` pack, 120 credits for $12, since the 50-credit pack is not sold by card
 
-→ `200 { kind, pay_url, amount_uzs, order_id, cost_credits, pack_credits?, files }` while a payment is due (`files`: how many files will be published)
+→ `200 { kind, pay_url, amount_uzs, amount_usd_cents?, order_id, cost_credits, pack_credits?, files }` while a payment is due (`files`: how many files will be published)
 → `200 { kind, state: "paid", cost_credits, balance, files }` when it was paid from the balance
 
-### `GET /names/{name}` also gives `balance` (the caller's credits) and `year_credits` (60), and for the caller's own live site `yours`, `expires_at`, `update_credits` and `renew_uzs`
+### `GET /names/{name}` also gives `balance` (the caller's credits), `year_credits` (200), `price_uzs`, `premium_credits`, `premium_uzs` and `region` (`uz` or `global`), and for the caller's own live site `yours`, `expires_at`, `update_credits`, `renew_uzs` and `year_credits` (the price it was bought at). A `global` account also gets the card prices in US cents: `price_usd_cents` and `premium_usd_cents` for a new name; `renew_usd_cents`, `update_pack_credits` and `update_pack_usd_cents` for its own site
 - `400 missing_files { message, files: [...] }`
 
 ### `GET /deploys/{id}` (auth)
