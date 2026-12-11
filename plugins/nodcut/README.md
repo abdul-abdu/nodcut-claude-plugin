@@ -1,8 +1,8 @@
 # nodcut: publish a website from Claude Code
 
 Build a website with Claude, then publish it to its own address, `https://<name>.nodcut.com`.
-A new site is one year for 15 000 so'm with Payme, or 60 NodCut credits if you have them.
-Updating it later costs 4 credits (about 1 000 so'm) and keeps its end date; another year is 15 000 so'm or 60 credits.
+A new site is one year for 50 000 so'm with Payme, or 200 NodCut credits if you have them.
+Updating it later costs 4 credits (about 1 000 so'm) and keeps its end date; another year is the price the site was bought at (15 000 so'm or 60 credits for a site bought before 2026-12-11).
 
 ## Install
 ```
@@ -46,7 +46,7 @@ The plugin is instructions for Claude (`skills/*/SKILL.md`) plus one remote conn
 
 **Opened in your browser** (the links are also shown):
 - **Sign-in:** `https://app.nodcut.com/cli?code=…`, where you sign in with Telegram or Google and click Allow
-- **Payment:** the Payme checkout page (`https://checkout.paycom.uz/…`): 15 000 so'm for a site's year, or 12 500 so'm for 50 credits when an update finds your balance short. You pay there yourself, and the plugin never sees card details
+- **Payment:** the Payme checkout page (`https://checkout.paycom.uz/…`): 50 000 so'm for a new site's year, or 12 500 so'm for 50 credits when an update finds your balance short. You pay there yourself, and the plugin never sees card details
 
 **Stored on your computer:** your NodCut session token in `~/.config/nodcut/token`, readable only by you. Run `/nodcut:login logout` to delete it.
 
