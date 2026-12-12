@@ -39,6 +39,7 @@ Allowing hands the CLI the approving browser's own 30-day session token (`Bearer
 `{ name, archive: true, renew?, plan? }`
 - `renew: true`: for a live site the caller owns, another year (at the price the site was bought at: 50 000 so'm, or 15 000 for a site bought before 2026-12-11; $19 abroad) instead of an update
 - `plan: "premium"`: a new site (or a renewal) on the Premium plan, 400 credits / 100 000 so'm a year ($39 abroad)
+- `plan: "backend"`: a new site (or a renewal) on the Boshqaruvli year, 600 credits / 150 000 so'm a year ($59 abroad): Premium plus a backend (see Backend below)
 → `201 { deploy_id, upload: { url, headers } }`
 - `url`: one presigned `PUT` for the site as a `.tar.gz`, sent with `Content-Type: application/gzip`. The archive may hold the site's files at its top, or under one folder
 - On `/uploaded`, the server unpacks it and skips hidden files and folders and `node_modules`. It then checks the files as below (`no_index`, `too_large`, `invalid_files`)
@@ -50,7 +51,7 @@ Allowing hands the CLI the approving browser's own 30-day session token (`Bearer
 - `url`: a presigned `PUT` to the staging bucket. The client sends exactly the `headers` given, which include `Content-Type`
 
 Errors:
-- `400 invalid_name | invalid_files | no_index`
+- `400 invalid_name | invalid_files | no_index | functions_not_allowed` (an archive holding `site.js` or `functions.json`; see Backend)
 - `409 name_taken`
 - `413 too_large`
 - `401 unauthorized`
@@ -108,3 +109,9 @@ Errors: `invalid_field` 400 (`field`), `invalid_request` 400, `not_found` 404, `
 ### `DELETE /sites/{name}/entries/{form}/{id}` → `204`
 ### `GET /sites/{name}/export?form=` → `200 text/csv`
 ### `POST /sites/{name}/export`, body `{ form }` → `200 { sent: true, count }`: @NodCutBot sends the CSV to the owner's Telegram chat
+
+## Backend (Phase 36)
+
+A site on the Boshqaruvli year can have `site.js`, named handlers that run on NodCut's server, plus `functions.json` (a line per handler and the owner's settings). Only Claude writes them: the app's change by words, or the NodCut connector (`https://mcp.nodcut.com/mcp`, which carries the full guide). They are private, never served from the site.
+- An archive (what the plugin sends) holding `site.js` or `functions.json` is refused with `400 functions_not_allowed`
+- A page calls a handler at `POST|GET https://api.nodcut.com/forms/{site}/fn/{handler}`, any origin, JSON ≤ 16 KB in, the handler's JSON out. Errors: `404 no_functions | no_handler`, `402 functions_plan | site_expired`, `429 limit_reached` (3 000 calls a day, 30 000 a month a site; body has `resets_at`) or `rate_limited` (60 a minute a visitor), `500 functions_failed`, and the handler's own `400 { error, message }`

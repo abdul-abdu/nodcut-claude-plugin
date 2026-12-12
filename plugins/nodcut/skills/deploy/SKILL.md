@@ -122,6 +122,13 @@ What the result means:
 - **`FAILED 403`:** the user clicked Deny
 - **`FAILED 410`:** the code expired. Start again from step 1
 
+## Backend: logic that runs on the server
+
+A static site needs no server. When the user wants something a page's own JavaScript can't be trusted with (a promo code checked on the server, points or stock a visitor must not fake, a delivery fee by district, a secret key), that is a NodCut backend: `site.js` and `functions.json`, run by NodCut, on the **Boshqaruvli year**, 150 000 so'm or 600 credits a year ($59 abroad); a live site adds it in the NodCut app for the part of its year left.
+- This plugin does not publish a backend: a folder holding `site.js` or `functions.json` is refused (`functions_not_allowed`). Leave them out of the folder
+- Tell the user to write it in the NodCut app (the site's page → Backend → Oʻzgartirish, by words) or with Claude through the NodCut connector (`https://mcp.nodcut.com/mcp`)
+- A page already calling `https://api.nodcut.com/forms/<name>/fn/<handler>` is fine to publish; until the backend exists it answers `no_functions`
+
 ## Rules
 - Never print, show or copy the token in `~/.config/nodcut/token`, and never send it anywhere except `https://api.nodcut.com`
 - Never say the site is live until the wait says `published`
