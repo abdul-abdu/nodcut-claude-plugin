@@ -14,6 +14,7 @@ Updating it later costs 4 credits (about 1 000 so'm) and keeps its end date; ano
 - **`/nodcut:deploy [name] [folder]`:** builds the site if needed, uploads it, shows the Payme link, then waits until the site is live. You can also just say "deploy this site"
 - **`/nodcut:login`:** signs in with your NodCut account (Telegram or Google) in the browser. `/nodcut:login status` shows who is signed in, and `/nodcut:login logout` signs out
 - **`/nodcut:sites`:** lists your sites and the date each is paid until
+- **`/nodcut:domain [name] [site]`:** finds a domain (.com, .net, .xyz) for one of your sites and buys it: NodCut registers it in your name and connects it to the site
 - **`/nodcut:forms [what for]`:** adds a form or saved data to a site: RSVPs, orders, contact forms, guest books, likes, votes. Each entry reaches you on Telegram and in the NodCut app
 
 ## Good to know

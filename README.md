@@ -22,6 +22,7 @@ The first time you publish, Claude asks you to **connect NodCut**: a NodCut page
 - **`/nodcut:deploy [name] [folder]`:** deploys your site. If you leave out the name or folder, Claude asks for the name and finds the built site folder itself
 - **`/nodcut:login`:** signs in. A browser page opens; check the code and click **Allow**. Run `/nodcut:login status` to see who is signed in, or `/nodcut:login logout` to sign out
 - **`/nodcut:sites`:** lists your sites and the date each is paid until
+- **`/nodcut:domain [name] [site]`:** finds a domain (.com, .net, .xyz) for one of your sites and buys it: NodCut registers it in your name and connects it to the site
 
 The first deploy signs you in automatically.
 

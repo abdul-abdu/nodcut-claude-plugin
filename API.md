@@ -115,3 +115,22 @@ Errors: `invalid_field` 400 (`field`), `invalid_request` 400, `not_found` 404, `
 A site on the Boshqaruvli year can have `site.js`, named handlers that run on NodCut's server, plus `functions.json` (a line per handler and the owner's settings). Only Claude writes them: the app's change by words, or the NodCut connector (`https://mcp.nodcut.com/mcp`, which carries the full guide). They are private, never served from the site.
 - An archive (what the plugin sends) holding `site.js` or `functions.json` is refused with `400 functions_not_allowed`
 - A page calls a handler at `POST|GET https://api.nodcut.com/forms/{site}/fn/{handler}`, any origin, JSON ≤ 16 KB in, the handler's JSON out. Errors: `404 no_functions | no_handler`, `402 functions_plan | site_expired`, `429 limit_reached` (3 000 calls a day, 30 000 a month a site; body has `resets_at`) or `rate_limited` (60 a minute a visitor), `500 functions_failed`, and the handler's own `400 { error, message }`
+
+## Domains (buying one for a site)
+
+Paid in money only (Payme in Uzbekistan, a card checkout abroad), never credits: .com 205 000 so'm / $16, .net 200 000 / $16, .xyz 190 000 / $15 a year. NodCut registers it at its registrar in the owner's name with WHOIS privacy and connects it to the site (`www.` serves the site, the bare domain forwards).
+
+### `GET /domains/search?q=` (auth)
+→ `200 { name, region, results: [{ domain, ending, available, reason?, pack_id, uzs? | usd_cents? }], suggestions: [...] }`
+- `results`: the typed name in every ending, the typed ending first; `suggestions`: up to a few other free names
+- `reason`: `taken` | `premium` (not sold); prices in the caller's region only (`uzs` in Uzbekistan, `usd_cents` abroad)
+
+### `POST /sites/{name}/domains/buy` (auth)
+`{ domain, contact: { name, email, phone, country, city, street, house?, zipcode? }, lang? }`
+→ `200 { domain, site, state: "awaiting_payment", pay_url, order_id, amount_uzs | amount_usd_cents }`
+- `phone` with the country code; `country` ISO 3166 two letters; the registrant confirms the registry's email within 15 days
+- Errors: `400 invalid_request` (the field is named), `409 domain_taken`, `404 not_found` (not the caller's site)
+
+### `GET /sites/{name}/domains/{domain}` (auth)
+→ `200 { domain, site, state, pay_url?, renews?, error?, refunded_credits?, connection? }`
+- `state`: `awaiting_payment` → `registering` → `dns` → `ssl` → `live`, or `failed` (the payment back as credits). Every call moves it on as far as it can
