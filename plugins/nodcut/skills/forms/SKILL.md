@@ -14,7 +14,7 @@ Arguments: `$ARGUMENTS`
 
 ## What it can and can't do
 - **Can:** forms whose entries reach the owner on Telegram (@NodCutBot) and the NodCut app (app.nodcut.com → Mening saytlarim). It can also show saved entries back on the page (guest books, wishes, reviews), count things (likes, votes, visits), cap entries (seats, places), and book exclusive slots (a doctor's hours, a salon's times, a table), so two visitors never get the same one
-- **Can't:** visitor logins, file uploads, online payments (except paid content through the app, below), or custom server logic. If the user asks for these, say so, and suggest collecting the order or request with a form instead
+- **Can't:** visitor logins, file uploads, online payments (except paid content through the app, below), or custom server logic. If the user asks for these, say so, and suggest collecting the order or request with a form instead. AI answers (a Claude or Gemini chat on the site) are set up in the NodCut app, not with forms: see the deploy skill's «AI answers»
 
 ## Send an entry
 Use `<form>` as a short id for the form, such as `rsvp`, `order`, `contact` or `wishes` (a-z, 0-9, `-`, `_`). The site name is the `<name>` of `<name>.nodcut.com`.

@@ -116,6 +116,24 @@ A site on the Boshqaruvli year can have `site.js`, named handlers that run on No
 - An archive (what the plugin sends) holding `site.js` or `functions.json` is refused with `400 functions_not_allowed`
 - A page calls a handler at `POST|GET https://api.nodcut.com/forms/{site}/fn/{handler}`, any origin, JSON ≤ 16 KB in, the handler's JSON out. Errors: `404 no_functions | no_handler`, `402 functions_plan | site_expired`, `429 limit_reached` (3 000 calls a day, 30 000 a month a site; body has `resets_at`) or `rate_limited` (60 a minute a visitor), `500 functions_failed`, and the handler's own `400 { error, message }`
 
+## AI models (Phase 46)
+
+A site, or a bot without a site (`name` = `bot_<id>`), can have one AI model: Claude (`anthropic`) or Gemini (`google`). Paid with NodCut credits (the provider's price × 1.5 at 2 cents a credit, at least 1; checked against `daily_cap` and the balance before a call, charged from the real tokens after; a failed call costs nothing) or with the owner's own API key, which is pasted in the app only.
+
+### `GET /ai/models?provider=anthropic|google&site=` (auth)
+→ `200 { provider, own_key, models: [{ id, name, credits, typical_credits }] }`: the provider's text models now (cached an hour); `credits: false` means own key only. With `site` and its own key, the list that key sees.
+
+### `GET|PUT|DELETE /sites/{name}/ai` (auth, the owner only)
+`PUT { provider, model, key?, system?, greeting?, bubble?, daily_cap? }` → `200 { ai: { provider, model, own_key, key_last4, system, greeting, bubble, daily_cap, typical_credits, updated_at } | null, bubble_allowed }`
+- `key`: a new key (checked with the provider), `""` drops it, absent keeps it; `bubble` (the chat on every page) needs Premium (`402 premium_required`); `daily_cap` 1–10 000 credits a Tashkent day, default 50
+- Errors: `400 ai_key_invalid | ai_model_unknown | invalid_field`, `404 not_found`
+- `GET /sites/{name}/ai/usage` → `{ today, month, days, daily_cap, own_key }`, each day `{ calls, credits, by: [{ source: bubble | bot | fn, calls, credits }] }`
+
+### The bubble and `ctx.ai`
+- The bubble posts `POST https://api.nodcut.com/forms/{site}/ai { messages: [{ role, text }] }` → `{ text }` (no auth; 20 messages a visitor an hour, 200 a site a day: `429 rate_limited`)
+- A bot script or a backend handler calls `ctx.ai(text | { system?, messages, max_tokens? })` → `{ text, model, input_tokens, output_tokens }`, 2 a run, up to 25 s
+- Errors everywhere: `409 ai_not_set`, `429 ai_cap_reached` (body has `daily_cap`), `402 insufficient_credits`, `502 ai_failed`
+
 ## Domains (buying one for a site)
 
 Paid in money only (Payme in Uzbekistan, a card checkout abroad), never credits: .com 205 000 so'm / $16, .net 200 000 / $16, .xyz 190 000 / $15 a year. NodCut registers it at its registrar in the owner's name with WHOIS privacy and connects it to the site (`www.` serves the site, the bare domain forwards).

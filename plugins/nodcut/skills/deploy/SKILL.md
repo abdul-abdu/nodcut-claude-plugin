@@ -129,6 +129,14 @@ A static site needs no server. When the user wants something a page's own JavaSc
 - Tell the user to write it in the NodCut app (the site's page → Backend → Oʻzgartirish, by words) or with Claude through the NodCut connector (`https://mcp.nodcut.com/mcp`)
 - A page already calling `https://api.nodcut.com/forms/<name>/fn/<handler>` is fine to publish; until the backend exists it answers `no_functions`
 
+## AI answers: Claude or Gemini on the site and its bot
+
+A site or its Telegram bot can answer with an AI model the owner picks, Claude (Anthropic) or Gemini (Google), from the provider's current list. The owner sets it in the NodCut app (the site's page → AI model) or with Claude through the NodCut connector (`list_ai_models`, `set_site_ai`). It is paid with NodCut credits (about 1.5 times the provider's price, at least 1 credit an answer, with a daily cap, 50 credits by default) or with the owner's own API key.
+- **Never put an AI API key in the site's files**, and never ask for one in the chat: a key in a page is refused as `unsafe_content`, and anyone could read it. The owner pastes their own key in the app only
+- **The chat bubble:** a Premium site can show a ready-made AI chat on every page, switched on in the app; it needs no code, so don't write a chat widget of your own for it. It answers from the owner's instructions, the business's facts and the home page
+- **In code:** the site's backend (above) and its bot call `ctx.ai(text)` or `ctx.ai({ system, messages, max_tokens })` and get `{ text }`. Like the backend, it is written in the app or through the connector, not uploaded by this plugin
+- A page's own JavaScript never calls Claude or Gemini directly: it calls the site's backend handler, which uses `ctx.ai`
+
 ## Rules
 - Never print, show or copy the token in `~/.config/nodcut/token`, and never send it anywhere except `https://api.nodcut.com`
 - Never say the site is live until the wait says `published`
